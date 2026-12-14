@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {AbsoluteFill, continueRender, delayRender, staticFile} from "remotion";
-import {fontFaces, fontFor, type Theme} from "../theme";
+import {buildFontFaces, fontFor, lineHeightFor} from "../theme";
 
 /**
  * Loads the bundled fonts before the first frame paints. A render that starts
@@ -16,12 +16,13 @@ export const FontGate: React.FC<{
 
   useEffect(() => {
     const style = document.createElement("style");
-    style.textContent = fontFaces;
+    style.textContent = buildFontFaces(staticFile);
     document.head.appendChild(style);
 
     const families = ["Noto Sans", "Noto Sans Bengali", "Noto Sans Devanagari"];
     Promise.all(
       families.map((family) =>
+        // Bold is what titles use, so load that weight specifically.
         document.fonts.load(`700 48px "${family}"`).catch(() => undefined),
       ),
     )
@@ -44,12 +45,10 @@ export const FontGate: React.FC<{
   if (!ready) return null;
 
   return (
-    <AbsoluteFill style={{fontFamily: fontFor(language)}}>{children}</AbsoluteFill>
+    <AbsoluteFill
+      style={{fontFamily: fontFor(language), lineHeight: lineHeightFor(language)}}
+    >
+      {children}
+    </AbsoluteFill>
   );
 };
-
-export const useTheme = (overrides?: Partial<Theme>, fallback?: Theme) => {
-  return {...(fallback ?? {}), ...(overrides ?? {})} as Theme;
-};
-
-export const asset = (path: string) => staticFile(path);

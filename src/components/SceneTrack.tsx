@@ -1,7 +1,6 @@
 import React from "react";
 import {Sequence} from "remotion";
-import type {SceneProps} from "../schema";
-import {FPS, sceneFrames} from "../schema";
+import {sceneFrames, type VideoProps} from "../schema";
 import type {Theme} from "../theme";
 import {Scene} from "./Scene";
 
@@ -10,14 +9,15 @@ import {Scene} from "./Scene";
  * values as the narration files, so picture and voice cannot drift apart.
  */
 export const SceneTrack: React.FC<{
-  scenes: SceneProps[];
+  props: VideoProps;
+  fps: number;
   theme: Theme;
-}> = ({scenes, theme}) => {
+}> = ({props, fps, theme}) => {
   let offset = 0;
   return (
     <>
-      {scenes.map((scene, index) => {
-        const frames = sceneFrames(scene);
+      {props.scenes.map((scene, index) => {
+        const frames = sceneFrames(scene, fps);
         const from = offset;
         offset += frames;
         return (
@@ -27,12 +27,15 @@ export const SceneTrack: React.FC<{
             durationInFrames={frames}
             name={`${String(index + 1).padStart(2, "0")} ${scene.title}`}
           >
-            <Scene scene={scene} theme={theme} index={index} total={scenes.length} />
+            <Scene
+              scene={scene}
+              theme={theme}
+              index={index}
+              total={props.scenes.length}
+            />
           </Sequence>
         );
       })}
     </>
   );
 };
-
-export const fps = FPS;

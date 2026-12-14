@@ -3,6 +3,8 @@
   "title": "Template video",
   "language": "en",
   "format": "vertical",
+  "resolution": "1080p",
+  "fps": 30,
   "musicGain": 0.12,
   "scenes": [
     {
