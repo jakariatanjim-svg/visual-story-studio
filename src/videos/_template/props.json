@@ -1,0 +1,21 @@
+{
+  "slug": "_template",
+  "title": "Template video",
+  "language": "en",
+  "format": "vertical",
+  "musicGain": 0.12,
+  "scenes": [
+    {
+      "id": "01-open",
+      "narration": "One idea, stated plainly.",
+      "title": "One idea",
+      "seconds": 2
+    },
+    {
+      "id": "02-turn",
+      "narration": "Here is the turn the video takes.",
+      "title": "The turn",
+      "seconds": 2
+    }
+  ]
+}
