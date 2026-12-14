@@ -8,8 +8,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import type {SceneProps} from "../schema";
-import {sceneFrames} from "../schema";
+import {sceneFrames, type VideoProps} from "../schema";
 
 /**
  * Narration track. Each scene's narration starts exactly where its scene
@@ -18,16 +17,18 @@ import {sceneFrames} from "../schema";
  */
 export const Narration: React.FC<{
   videoSlug: string;
-  scenes: SceneProps[];
-}> = ({videoSlug, scenes}) => {
+  props: VideoProps;
+  fps: number;
+}> = ({videoSlug, props, fps}) => {
   let offset = 0;
   return (
     <>
-      {scenes.map((scene) => {
+      {props.scenes.map((scene) => {
         const from = offset;
-        offset += sceneFrames(scene);
+        const frames = sceneFrames(scene, fps);
+        offset += frames;
         return (
-          <Sequence key={`vo-${scene.id}`} from={from} durationInFrames={sceneFrames(scene)}>
+          <Sequence key={`vo-${scene.id}`} from={from} durationInFrames={frames}>
             <Audio src={staticFile(`vo/${videoSlug}/${scene.id}.mp3`)} />
           </Sequence>
         );
@@ -45,13 +46,13 @@ export const Music: React.FC<{
   gain: number;
 }> = ({file, gain}) => {
   const frame = useCurrentFrame();
-  const {durationInFrames} = useVideoConfig();
-  const fadeIn = interpolate(frame, [0, 24], [0, gain], {
+  const {durationInFrames, fps} = useVideoConfig();
+  const fadeIn = interpolate(frame, [0, Math.round(fps * 0.8)], [0, gain], {
     extrapolateRight: "clamp",
   });
   const fadeOut = interpolate(
     frame,
-    [durationInFrames - 36, durationInFrames],
+    [durationInFrames - Math.round(fps * 1.2), durationInFrames],
     [gain, 0],
     {extrapolateLeft: "clamp"},
   );

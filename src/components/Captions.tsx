@@ -1,26 +1,26 @@
 import React from "react";
 import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from "remotion";
-import type {VideoProps} from "../schema";
-import type {Theme} from "../theme";
+import {sceneFrames, type VideoProps} from "../schema";
+import {lineHeightFor, type Theme} from "../theme";
 
 /**
  * Captions burned into the video, driven by the scene list rather than a
- * separate cue file so they cannot drift from the narration. Lines are kept
- * short; each scene's narration is one caption and gets the scene's full
- * duration.
+ * separate cue file so they cannot drift from the narration. One caption per
+ * scene, holding for that scene's whole length.
  */
 export const Captions: React.FC<{
   props: VideoProps;
   theme: Theme;
 }> = ({props, theme}) => {
   const frame = useCurrentFrame();
-  const {durationInFrames} = useVideoConfig();
+  const {fps, width, height} = useVideoConfig();
+  const scale = width / 1080;
 
-  // Rebuild the same offsets the scene track uses.
+  // Rebuild the same offsets the scene track uses, with the video's own fps.
   let offset = 0;
   let current = 0;
   for (let i = 0; i < props.scenes.length; i += 1) {
-    const frames = Math.ceil(props.scenes[i].seconds * 30);
+    const frames = sceneFrames(props.scenes[i], fps);
     if (frame >= offset && frame < offset + frames) {
       current = i;
       break;
@@ -28,42 +28,45 @@ export const Captions: React.FC<{
     offset += frames;
   }
 
-  const text = props.scenes[current]?.narration ?? "";
-  if (!text) return null;
+  const scene = props.scenes[current];
+  if (!scene || !scene.narration) return null;
 
-  // Fade each caption in and out so it does not jar against the picture.
+  const sceneLen = sceneFrames(scene, fps);
   const local = frame - offset;
-  const sceneLen = Math.ceil(props.scenes[current].seconds * 30);
+  const fade = Math.round(fps * 0.25);
   const alpha = interpolate(
     local,
-    [0, 8, sceneLen - 8, sceneLen],
+    [0, fade, Math.max(fade + 1, sceneLen - fade), sceneLen],
     [0, 1, 1, 0],
     {extrapolateLeft: "clamp", extrapolateRight: "clamp"},
   );
+
+  // Keep captions clear of the bottom edge on both aspect ratios.
+  const bottom = Math.round(height * 0.11);
 
   return (
     <AbsoluteFill
       style={{
         justifyContent: "flex-end",
         alignItems: "center",
-        paddingBottom: Math.round(durationInFrames > 0 ? 210 : 210),
+        paddingBottom: bottom,
       }}
     >
       <div
         style={{
           maxWidth: "78%",
-          padding: "22px 34px",
-          borderRadius: 18,
+          padding: `${22 * scale}px ${34 * scale}px`,
+          borderRadius: 18 * scale,
           background: `${theme.ink}dd`,
           color: theme.ground,
-          fontSize: 40,
+          fontSize: 40 * scale,
           fontWeight: 600,
-          lineHeight: 1.35,
+          lineHeight: lineHeightFor(props.language),
           textAlign: "center",
           opacity: alpha,
         }}
       >
-        {text}
+        {scene.narration}
       </div>
     </AbsoluteFill>
   );

@@ -1,20 +1,11 @@
 import React from "react";
-import {AbsoluteFill, useCurrentFrame} from "remotion";
-import {VideoPropsSchema, type VideoProps} from "../schema";
+import {AbsoluteFill} from "remotion";
+import {VideoPropsSchema, fpsOf, type VideoProps} from "../schema";
 import {FontGate} from "./FontGate";
 import {SceneTrack} from "./SceneTrack";
 import {Music, Narration} from "./Audio";
 import {Captions} from "./Captions";
 import {defaultTheme, type Theme} from "../theme";
-
-const isDark = (hex: string) => {
-  const m = hex.replace("#", "");
-  const full = m.length === 3 ? m.split("").map((c) => c + c).join("") : m;
-  const r = parseInt(full.slice(0, 2), 16);
-  const g = parseInt(full.slice(2, 4), 16);
-  const b = parseInt(full.slice(4, 6), 16);
-  return (r * 299 + g * 587 + b * 114) / 1000 < 128;
-};
 
 /**
  * The single composition component. Every video reuses it; differences live
@@ -27,19 +18,16 @@ export const Video: React.FC<{
 }> = ({props, theme}) => {
   const parsed = VideoPropsSchema.parse(props);
   const resolved: Theme = {...defaultTheme, ...theme};
+  const fps = fpsOf(parsed);
 
   return (
     <FontGate language={parsed.language}>
       <AbsoluteFill style={{backgroundColor: resolved.ground}}>
-        <SceneTrack scenes={parsed.scenes} theme={resolved} />
-        <Narration videoSlug={parsed.slug} scenes={parsed.scenes} />
-        {parsed.music ? (
-          <Music file={parsed.music} gain={parsed.musicGain} />
-        ) : null}
+        <SceneTrack props={parsed} fps={fps} theme={resolved} />
+        <Narration videoSlug={parsed.slug} props={parsed} fps={fps} />
+        {parsed.music ? <Music file={parsed.music} gain={parsed.musicGain} /> : null}
         <Captions props={parsed} theme={resolved} />
       </AbsoluteFill>
     </FontGate>
   );
 };
-
-export const themeIsDark = (theme: Theme) => isDark(theme.ground);

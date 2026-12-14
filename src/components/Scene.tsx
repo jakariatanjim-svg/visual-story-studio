@@ -19,7 +19,11 @@ export const Scene: React.FC<{
   total: number;
 }> = ({scene, theme, index}) => {
   const frame = useCurrentFrame();
-  const {durationInFrames} = useVideoConfig();
+  const {durationInFrames, fps, width} = useVideoConfig();
+
+  // Every size is relative to the frame so a 480p and a 1080p video look the
+  // same, only sharper.
+  const scale = width / 1080;
 
   // Motion never stops: the ground drifts the whole scene, so a held shot
   // still feels alive without anything entering or leaving.
@@ -27,8 +31,10 @@ export const Scene: React.FC<{
     extrapolateRight: "clamp",
   });
 
-  // The title snaps in over the first half second, then holds.
-  const enter = interpolate(frame, [0, 14], [0, 1], {
+  // The title snaps in over the first half second, then holds. Tied to fps so
+  // 60 and 120 fps keep the same wall-clock feel.
+  const enterFrames = Math.round(fps * 0.45);
+  const enter = interpolate(frame, [0, enterFrames], [0, 1], {
     extrapolateRight: "clamp",
   });
 
@@ -37,7 +43,7 @@ export const Scene: React.FC<{
       <div
         style={{
           position: "absolute",
-          inset: -40,
+          inset: -40 * scale,
           background: `radial-gradient(circle at ${30 + index * 2}% ${40 + drift}%, ${theme.accent}22, transparent 62%)`,
         }}
       />
@@ -46,22 +52,22 @@ export const Scene: React.FC<{
         style={{
           position: "absolute",
           inset: 0,
-          padding: 96,
+          padding: 96 * scale,
           display: "flex",
           flexDirection: "column",
           justifyContent: "flex-end",
-          gap: 20,
+          gap: 20 * scale,
         }}
       >
         <div
           style={{
             color: theme.ink,
-            fontSize: 92,
+            fontSize: 92 * scale,
             fontWeight: 700,
-            lineHeight: 1.05,
-            letterSpacing: -1,
+            lineHeight: 1.15,
+            letterSpacing: -1 * scale,
             opacity: enter,
-            transform: `translateY(${(1 - enter) * 24}px)`,
+            transform: `translateY(${(1 - enter) * 24 * scale}px)`,
             maxWidth: "90%",
           }}
         >
@@ -71,9 +77,9 @@ export const Scene: React.FC<{
           <div
             style={{
               color: theme.muted,
-              fontSize: 40,
+              fontSize: 40 * scale,
               fontWeight: 500,
-              lineHeight: 1.3,
+              lineHeight: 1.35,
               opacity: enter * 0.9,
               maxWidth: "80%",
             }}

@@ -44,13 +44,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       # Still frames first. A broken scene is caught in seconds instead of
-      # after a multi-minute render.
+      # after a multi-minute render. Start and middle frames cover the hook and
+      # the body; the contact sheet puts them side by side for one glance.
       - name: Render stills
         run: |
           mkdir -p out
           npx remotion still "${{ inputs.composition }}" out/f-start.png --frame=0
-          npx remotion still "${{ inputs.composition }}" out/f-mid.png --frame=60
-          npx remotion compositions "${{ inputs.composition }}"
+          npx remotion still "${{ inputs.composition }}" out/f-mid.png --frame=90
+          npx remotion compositions
           scripts/contact-sheet.sh out/contact.png out/f-start.png out/f-mid.png
 
       - name: Render MP4
