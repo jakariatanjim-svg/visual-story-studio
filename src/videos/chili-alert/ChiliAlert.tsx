@@ -137,7 +137,7 @@ const Molecule: React.FC<{x: number; y: number; scale?: number; accent: string}>
   </g>
 );
 
-const SceneArt: React.FC<ArtProps> = ({sceneIndex, frame, fps, accent, ground}) => {
+const SceneArt: React.FC<ArtProps> = ({sceneIndex, frame, fps, accent}) => {
   const p = interpolate(frame, [0, fps * 3.5], [0, 1], {extrapolateRight: "clamp"});
   const pulse = 0.5 + 0.5 * Math.sin(frame * 0.16);
   const signalX = interpolate(frame, [0, fps * 3], [145, 688], {extrapolateRight: "clamp"});
