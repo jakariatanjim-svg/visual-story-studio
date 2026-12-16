@@ -1,0 +1,76 @@
+{
+  "slug": "naruto-hand-signs",
+  "title": "Why Shinobi Use Hand Signs",
+  "language": "hi",
+  "format": "vertical",
+  "resolution": "720p",
+  "fps": 30,
+  "music": "ninja-focus.wav",
+  "musicGain": 0.1,
+  "scenes": [
+    {
+      "id": "01-hook",
+      "narration": "नारुतो में जुत्सु से पहले ये हाथों के संकेत क्यों? ये दिखावा नहीं—चक्र को दिशा देते हैं!",
+      "title": "ये संकेत क्यों?",
+      "subtitle": "जुत्सु से पहले हाथों की मुहरें",
+      "sfx": "naruto-hand-signs/seal-click.wav",
+      "seconds": 7.5
+    },
+    {
+      "id": "02-shape-chakra",
+      "narration": "हैंड सील्स चक्र को मोल्ड करके किसी खास जुत्सु के लिए तैयार करने में मदद करती हैं।",
+      "title": "चक्र को आकार",
+      "subtitle": "हर तकनीक के लिए अलग ढंग",
+      "sfx": "naruto-hand-signs/chakra-rise.wav",
+      "seconds": 6.25
+    },
+    {
+      "id": "03-sequence",
+      "narration": "अलग-अलग सील्स का क्रम, चक्र को सही तकनीक की ओर ले जाता है।",
+      "title": "एक क्रम, एक जुत्सु",
+      "subtitle": "सील्स की याद की हुई श्रृंखला",
+      "sfx": "naruto-hand-signs/seal-click.wav",
+      "seconds": 6.125
+    },
+    {
+      "id": "04-controller",
+      "narration": "इसे चक्र का कंट्रोल पैनल समझो—हाथों की चाल उसे दिशा और आकार देती है।",
+      "title": "कंट्रोल पैनल",
+      "subtitle": "हाथ दिशा तय करते हैं",
+      "sfx": "naruto-hand-signs/chakra-rise.wav",
+      "seconds": 5.5
+    },
+    {
+      "id": "05-control",
+      "narration": "बात सिर्फ ताकत की नहीं; जुत्सु के लिए चक्र पर सटीक नियंत्रण भी चाहिए।",
+      "title": "ताकत नहीं, नियंत्रण",
+      "subtitle": "सही मात्रा, सही आकार",
+      "sfx": "naruto-hand-signs/chakra-hit.wav",
+      "seconds": 5.75
+    },
+    {
+      "id": "06-mastery",
+      "narration": "अभ्यास से कुछ शिनोबी कम सील्स में भी चक्र को मोल्ड कर सकते हैं।",
+      "title": "महारत = कम संकेत",
+      "subtitle": "कभी-कभी बस एक हाथ",
+      "sfx": "naruto-hand-signs/seal-click.wav",
+      "seconds": 5.625
+    },
+    {
+      "id": "07-rasengan",
+      "narration": "रसेंगन इसका अलग उदाहरण है—हाथों की सील के बिना चक्र को घुमाकर आकार देना।",
+      "title": "रसेंगन का अपवाद",
+      "subtitle": "सील नहीं—चक्र का आकार",
+      "sfx": "naruto-hand-signs/chakra-hit.wav",
+      "seconds": 7.25
+    },
+    {
+      "id": "08-payoff",
+      "narration": "हाथों के संकेत कोई जादुई बटन नहीं—वे चक्र को आकार देने का तरीका हैं!",
+      "title": "इशारा नहीं—तकनीक",
+      "subtitle": "चक्र को आकार देने की कला",
+      "sfx": "naruto-hand-signs/chakra-hit.wav",
+      "seconds": 5.625
+    }
+  ]
+}

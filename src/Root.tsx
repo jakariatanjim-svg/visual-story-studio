@@ -10,8 +10,8 @@ import {
 import {Video} from "./components/Video";
 import type {Theme} from "./theme";
 import {video as templateVideo} from "./videos/_template";
-import {ChiliAlert} from "./videos/chili-alert/ChiliAlert";
-import {video as chiliAlertVideo} from "./videos/chili-alert";
+import {NarutoHandSigns} from "./videos/naruto-hand-signs/NarutoHandSigns";
+import {video as narutoHandSignsVideo} from "./videos/naruto-hand-signs";
 
 type VideoComponent = React.FC<{
   props: VideoProps;
@@ -40,10 +40,10 @@ const entries: Entry[] = [
     theme: templateVideo.theme,
   },
   {
-    id: chiliAlertVideo.remotionId,
-    component: ChiliAlert,
-    props: chiliAlertVideo.props,
-    theme: chiliAlertVideo.theme,
+    id: narutoHandSignsVideo.remotionId,
+    component: NarutoHandSigns,
+    props: narutoHandSignsVideo.props,
+    theme: narutoHandSignsVideo.theme,
   },
 ];
 

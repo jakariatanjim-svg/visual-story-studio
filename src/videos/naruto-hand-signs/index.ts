@@ -1,7 +1,7 @@
 import type {VideoProps} from "../../schema";
-import type {Theme} from "../../theme";
 import propsJson from "./props.json";
 import themeJson from "./theme.json";
+import type {Theme} from "../../theme";
 
 export const video: {
   props: VideoProps;
@@ -10,5 +10,5 @@ export const video: {
 } = {
   props: propsJson as VideoProps,
   theme: themeJson,
-  remotionId: "ChiliAlert",
+  remotionId: "NarutoHandSigns",
 };
