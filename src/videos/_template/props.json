@@ -1,7 +1,7 @@
 {
   "slug": "_template",
   "title": "Template video",
-  "language": "en",
+  "language": "hi",
   "format": "vertical",
   "resolution": "1080p",
   "fps": 30,
@@ -9,14 +9,14 @@
   "scenes": [
     {
       "id": "01-open",
-      "narration": "One idea, stated plainly.",
-      "title": "One idea",
+      "narration": "एक विचार, साफ़ शब्दों में।",
+      "title": "एक विचार",
       "seconds": 2
     },
     {
       "id": "02-turn",
-      "narration": "Here is the turn the video takes.",
-      "title": "The turn",
+      "narration": "और यहीं से वीडियो नया मोड़ लेता है।",
+      "title": "नया मोड़",
       "seconds": 2
     }
   ]
