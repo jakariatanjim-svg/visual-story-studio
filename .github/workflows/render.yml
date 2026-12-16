@@ -96,7 +96,8 @@ jobs:
           const width = props.format === 'horizontal' ? height : resolution;
           const outputHeight = props.format === 'horizontal' ? resolution : height;
           const shortSha = process.env.GITHUB_SHA.slice(0, 7);
-          const artifactName = `${slug}-${process.env.GITHUB_REF_NAME}-${shortSha}`;
+          const artifactBranch = process.env.GITHUB_REF_NAME.replace(/\//g, '-');
+          const artifactName = `${slug}-${artifactBranch}-${shortSha}`;
           fs.mkdirSync('out/stills', {recursive: true});
           fs.writeFileSync('out/still-frames.txt', `${frames.join('\n')}\n`);
           const env = [
