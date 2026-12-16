@@ -10,9 +10,17 @@ import {
 import {Video} from "./components/Video";
 import type {Theme} from "./theme";
 import {video as templateVideo} from "./videos/_template";
+import {ChiliAlert} from "./videos/chili-alert/ChiliAlert";
+import {video as chiliAlertVideo} from "./videos/chili-alert";
+
+type VideoComponent = React.FC<{
+  props: VideoProps;
+  theme?: Partial<Theme>;
+}>;
 
 type Entry = {
   id: string;
+  component: VideoComponent;
   props: VideoProps;
   theme: Partial<Theme>;
 };
@@ -21,14 +29,21 @@ type Entry = {
  * Every video is registered here, one import and one entry per video. The id
  * is what the render workflow passes to `remotion render`.
  *
- * Resolution and fps come from the video's own props, so asking for a 720p or
- * 120 fps cut of a video is a props change, not a code change.
+ * Resolution and fps come from each video's own props, so changing them never
+ * requires rewriting the animation.
  */
 const entries: Entry[] = [
   {
     id: templateVideo.remotionId,
+    component: Video,
     props: templateVideo.props,
     theme: templateVideo.theme,
+  },
+  {
+    id: chiliAlertVideo.remotionId,
+    component: ChiliAlert,
+    props: chiliAlertVideo.props,
+    theme: chiliAlertVideo.theme,
   },
 ];
 
@@ -42,7 +57,7 @@ export const RemotionRoot: React.FC = () => {
           <Composition
             key={entry.id}
             id={entry.id}
-            component={Video}
+            component={entry.component}
             durationInFrames={Math.max(1, totalFrames(parsed, fpsOf(parsed)))}
             fps={fpsOf(parsed)}
             width={width}
