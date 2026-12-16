@@ -1,19 +1,17 @@
-# Render a video to MP4 and upload it as an artifact.
+# Render one registered vertical video and upload its MP4 plus contact sheet.
 #
-# Does: typecheck, render still frames for inspection, render the full MP4,
-# and upload both as a downloadable artifact.
-#
-# Does NOT: commit the MP4 to the repo, publish anything, or touch releases.
-# The artifact is the deliverable; the MP4 never enters git.
+# Does: typecheck, render scene-hold stills and the MP4, check MP4 metadata, and upload an artifact.
+# Does NOT: commit the MP4, publish it, or touch releases.
 name: Render
 
 on:
   workflow_dispatch:
     inputs:
       composition:
-        description: "Composition id from src/Root.tsx"
+        description: "Composition id from src/Root.tsx; its folder is inferred from the id"
         required: true
         default: "Template"
+        type: string
 
 permissions:
   contents: read
@@ -43,29 +41,101 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
-      # Still frames first. A broken scene is caught in seconds instead of
-      # after a multi-minute render. Start and middle frames cover the hook and
-      # the body; the contact sheet puts them side by side for one glance.
-      - name: Render stills
+      - name: Prepare scene holds and artifact details
+        env:
+          COMPOSITION: ${{ inputs.composition }}
         run: |
-          mkdir -p out
-          npx remotion still "${{ inputs.composition }}" out/f-start.png --frame=0
-          npx remotion still "${{ inputs.composition }}" out/f-mid.png --frame=90
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const fail = (message) => {
+            console.error(`::error::${message}`);
+            process.exit(1);
+          };
+          const composition = process.env.COMPOSITION;
+          const slug = composition === 'Template'
+            ? '_template'
+            : composition.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+          if (!/^(?:_template|[a-z0-9][a-z0-9-]*)$/.test(slug)) {
+            fail('Use Template or a PascalCase composition id matching its kebab-case folder under src/videos.');
+          }
+          const propsPath = path.join('src', 'videos', slug, 'props.json');
+          if (!fs.existsSync(propsPath)) {
+            fail(`Could not find ${propsPath}; ensure the composition id maps to an existing folder under src/videos.`);
+          }
+          let props;
+          try {
+            props = JSON.parse(fs.readFileSync(propsPath, 'utf8'));
+          } catch (error) {
+            fail(`Could not parse ${propsPath}; fix its JSON syntax before rendering. ${error.message}`);
+          }
+          const fps = props.fps ?? 30;
+          if (!Number.isFinite(fps) || fps < 24 || fps > 120) {
+            fail('The video fps must be a number from 24 to 120; correct props.json.');
+          }
+          if (!Array.isArray(props.scenes) || props.scenes.length === 0) {
+            fail('props.json needs at least one scene; add a scene before rendering.');
+          }
+          let offset = 0;
+          const holdFrames = [];
+          for (const [index, scene] of props.scenes.entries()) {
+            if (!Number.isFinite(scene.seconds) || scene.seconds <= 0) {
+              fail(`Scene ${index + 1} needs a positive seconds value; set its duration from the narration audio.`);
+            }
+            const frames = Math.max(1, Math.ceil(scene.seconds * fps));
+            holdFrames.push({start: offset, middle: offset + Math.floor((frames - 1) / 2)});
+            offset += frames;
+          }
+          const totalFrames = offset;
+          const stillFrames = new Set([0, Math.floor((totalFrames - 1) / 2), totalFrames - 1]);
+          for (const hold of holdFrames) stillFrames.add(hold.middle);
+          const frames = [...stillFrames].sort((a, b) => a - b);
+          const resolution = { '480p': 480, '720p': 720, '1080p': 1080 }[props.resolution ?? '1080p'];
+          if (!resolution) fail('Resolution must be 480p, 720p, or 1080p; correct props.json.');
+          const height = Math.round((resolution * 16 / 9) / 2) * 2;
+          const width = props.format === 'horizontal' ? height : resolution;
+          const outputHeight = props.format === 'horizontal' ? resolution : height;
+          const shortSha = process.env.GITHUB_SHA.slice(0, 7);
+          const artifactName = `${slug}-${process.env.GITHUB_REF_NAME}-${shortSha}`;
+          fs.mkdirSync('out/stills', {recursive: true});
+          fs.writeFileSync('out/still-frames.txt', `${frames.join('\n')}\n`);
+          const env = [
+            `VIDEO_NAME=${slug}`,
+            `VIDEO_FPS=${fps}`,
+            `VIDEO_SCENE_COUNT=${props.scenes.length}`,
+            `VIDEO_DURATION=${(totalFrames / fps).toFixed(2)}s`,
+            `VIDEO_DIMENSIONS=${width}x${outputHeight}`,
+            `ARTIFACT_NAME=${artifactName}`,
+          ].join('\n') + '\n';
+          fs.appendFileSync(process.env.GITHUB_ENV, env);
+          console.log(`Video: ${slug}; ${props.scenes.length} scenes; ${(totalFrames / fps).toFixed(2)}s; ${width}x${outputHeight} at ${fps} fps.`);
+          console.log(`Still frames: ${frames.join(', ')}`);
+          NODE
+
+      - name: Render start, middle, end, and scene-hold stills
+        env:
+          COMPOSITION: ${{ inputs.composition }}
+        run: |
+          while IFS= read -r frame; do
+            npx remotion still "$COMPOSITION" "out/stills/frame-${frame}.png" --frame="$frame"
+          done < out/still-frames.txt
+          scripts/contact-sheet.sh out/contact.png out/stills/*.png
           npx remotion compositions
-          scripts/contact-sheet.sh out/contact.png out/f-start.png out/f-mid.png
 
       - name: Render MP4
-        run: npx remotion render "${{ inputs.composition }}" "out/${{ inputs.composition }}.mp4"
+        env:
+          COMPOSITION: ${{ inputs.composition }}
+        run: npx remotion render "$COMPOSITION" "out/${VIDEO_NAME}.mp4" --codec=h264
 
-      - name: Probe the output
-        run: scripts/probe-mp4.sh "out/${{ inputs.composition }}.mp4"
+      - name: Check output file
+        run: scripts/probe-mp4.sh "out/${VIDEO_NAME}.mp4" "$VIDEO_DIMENSIONS" "$VIDEO_FPS"
 
-      - name: Upload video
+      - name: Upload video and contact sheet
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.composition }}-${{ github.ref_name }}-${{ github.sha }}
+          name: ${{ env.ARTIFACT_NAME }}
           path: |
-            out/${{ inputs.composition }}.mp4
+            out/${{ env.VIDEO_NAME }}.mp4
             out/contact.png
           retention-days: 7
           compression-level: 0
@@ -77,8 +147,9 @@ jobs:
             echo ""
             echo "| Field | Value |"
             echo "|---|---|"
-            echo "| Composition | \`${{ inputs.composition }}\` |"
-            echo "| Branch | \`${{ github.ref_name }}\` |"
-            echo "| Commit | \`${{ github.sha }}\` |"
-            echo "| Artifact | \`${{ inputs.composition }}-${{ github.ref_name }}-${{ github.sha }}\` |"
+            echo "| Branch | \`${GITHUB_REF_NAME}\` |"
+            echo "| Video | \`${VIDEO_NAME}\` |"
+            echo "| Scenes | ${VIDEO_SCENE_COUNT} |"
+            echo "| Duration | ${VIDEO_DURATION} |"
+            echo "| Artifact | \`${ARTIFACT_NAME}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
